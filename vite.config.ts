@@ -37,22 +37,18 @@ function localApiDevPlugin(): Plugin {
       }
 
       server.middlewares.use('/api/tamu', async (req, res, next) => {
-        if (req.method !== 'POST') {
-          if (req.method === 'GET') {
-            return sendJson(res, 405, {
-              ok: false,
-              message: 'Metode tidak diizinkan. Gunakan POST.',
-            })
-          }
+        if (req.method !== 'POST' && req.method !== 'GET') {
           return next()
         }
 
         try {
-          const body = await readJsonBody(req)
+          const body = req.method === 'POST' ? await readJsonBody(req) : {}
           const hasSheetCreds = Boolean(
-            process.env.GOOGLE_SHEET_ID?.trim() &&
+            (process.env.GOOGLE_SHEET_ID?.trim() &&
               process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim() &&
-              process.env.GOOGLE_PRIVATE_KEY,
+              process.env.GOOGLE_PRIVATE_KEY) ||
+              (process.env.GOOGLE_SHEET_ID?.trim() &&
+                process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim()),
           )
 
           if (hasSheetCreds) {
@@ -79,8 +75,19 @@ function localApiDevPlugin(): Plugin {
               },
             }
 
-            await mod.default({ method: 'POST', body }, mockRes)
+            await mod.default(
+              { method: req.method ?? 'GET', body },
+              mockRes,
+            )
             return
+          }
+
+          if (req.method === 'GET') {
+            return sendJson(res, 200, {
+              ok: true,
+              configured: false,
+              message: 'Mode Pratinjau Lokal aktif (.env belum lengkap).',
+            })
           }
 
           // Local preview fallback when .env Google Sheets credentials are not set yet

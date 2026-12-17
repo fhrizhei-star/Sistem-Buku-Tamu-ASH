@@ -139,18 +139,24 @@ export function App() {
         body: JSON.stringify(formData),
       })
 
-      const data = (await response.json()) as
-        | SubmitSuccessPayload
-        | SubmitErrorPayload
+      const rawText = await response.text()
+      let data: SubmitSuccessPayload | SubmitErrorPayload | null = null
+      try {
+        data = JSON.parse(rawText) as
+          | SubmitSuccessPayload
+          | SubmitErrorPayload
+      } catch {
+        data = null
+      }
 
-      if (!response.ok || !data.ok) {
-        if ('fieldErrors' in data && data.fieldErrors) {
+      if (!response.ok || !data || !data.ok) {
+        if (data && 'fieldErrors' in data && data.fieldErrors) {
           setErrors(data.fieldErrors)
           setShakeKey((k) => k + 1)
         }
         setSubmitError(
-          data.message ||
-          'Data belum berhasil dikirim ke server. Silakan coba kirim ulang.',
+          data?.message ||
+            `Server merespons status ${response.status}. Silakan periksa konfigurasi API atau coba kirim ulang.`,
         )
         window.requestAnimationFrame(() => {
           errorBannerRef.current?.focus()
