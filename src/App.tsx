@@ -48,7 +48,6 @@ export function App() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [successReceipt, setSuccessReceipt] =
     useState<SubmitSuccessPayload | null>(null)
-  const [motionPaused, setMotionPaused] = useState(false)
   const [spinSyncCount, setSpinSyncCount] = useState(0)
   const [liveClock, setLiveClock] = useState(() => new Date())
 
@@ -162,7 +161,9 @@ export function App() {
       setSuccessReceipt(data)
       window.scrollTo({
         top: 0,
-        behavior: motionPaused ? 'auto' : 'smooth',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
       })
     } catch {
       setSubmitError(
@@ -189,7 +190,10 @@ export function App() {
         const invalidEl = document.getElementById(firstErrorKey)
         invalidEl?.focus()
         invalidEl?.scrollIntoView({
-          behavior: motionPaused ? 'auto' : 'smooth',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'auto'
+            : 'smooth',
           block: 'center',
         })
       }
@@ -207,9 +211,7 @@ export function App() {
   }
 
   return (
-    <div
-      className={`${motionPaused ? 'motion-paused' : ''} relative min-h-dvh overflow-x-hidden`}
-    >
+    <div className="relative min-h-dvh overflow-x-hidden">
       {/* Full-screen Modern Islamic School Campus Background */}
       <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <img
