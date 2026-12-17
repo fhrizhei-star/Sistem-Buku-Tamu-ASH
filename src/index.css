@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-school-950: #052e18;
+  --color-school-900: #074725;
+  --color-school-800: #0b6636;
+  --color-school-700: #117a42;
+  --color-school-100: #e9f3ed;
+  --color-school-50: #0c2416;
+  --color-gold-400: #fce24f;
+  --color-gold-500: #d4a800;
+  --color-ink-900: #0d2618;
+  --color-ink-600: #445a4d;
+}
+
+:root {
+  /* ATUR TRANSPARANSI DI SINI (0.0 = sangat transparan, 1.0 = solid) */
+  --glass-card-opacity: 0.35;
+  /* Transparansi card form utama */
+  --glass-card-blur: 5px;
+  /* Tingkat blur kaca belakang */
+  --glass-input-opacity: 0.03;
+  /* Transparansi kotak input */
+  --bg-overlay-opacity: 0.54;
+  /* Gelap tipis di atas foto sekolah */
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #0b2416;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: #0b2416;
+    color: #ffffff;
+  }
+
+  /* Antislop R-39: pointer cursor for every enabled interactive control */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Antislop R-32: high-contrast focus indicator */
+  :focus-visible {
+    outline: 3px solid #fce24f;
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: -64px;
+  left: 16px;
+  z-index: 100;
+  background: #074725;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Lapisan gelap tipis di atas foto latar */
+.bg-photo-scrim {
+  background: linear-gradient(to bottom,
+      rgba(7, 31, 18, var(--bg-overlay-opacity)) 0%,
+      rgba(7, 31, 18, calc(var(--bg-overlay-opacity) * 0.75)) 50%,
+      rgba(6, 28, 16, calc(var(--bg-overlay-opacity) + 0.25)) 100%);
+}
+
+/* Reference-inspired Frosted Glass Card (R-10 Dose Cap: 1 primary glass container) */
+.glass-form-card {
+  background: linear-gradient(165deg,
+      rgba(11, 40, 23, var(--glass-card-opacity)) 0%,
+      rgba(14, 52, 29, var(--glass-card-opacity)) 55%,
+      rgba(24, 70, 35, var(--glass-card-opacity)) 100%);
+  backdrop-filter: blur(var(--glass-card-blur));
+  -webkit-backdrop-filter: blur(var(--glass-card-blur));
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 30px 70px -18px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Reference-inspired Outlined Translucent Inputs */
+.glass-input {
+  color-scheme: dark;
+  scroll-margin-top: 120px;
+  scroll-margin-bottom: 140px;
+  background: rgba(255, 255, 255, var(--glass-input-opacity));
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  color: #ffffff;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease;
+}
+
+.glass-input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.glass-input:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.82);
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 28px -12px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(252, 226, 79, 0.34);
+  outline: none;
+}
+
+.glass-input-error {
+  border-color: #ffb4ab !important;
+  background: rgba(180, 35, 24, 0.24) !important;
+}
+
+/* Subtle section focus highlight without nested opaque boxes */
+.glass-section-group {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-section-group:focus-within {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Animations (Owner Override R-19, MOTION 3) */
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bgSlowZoom {
+
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: scale(1.045) translate3d(-0.6%, -0.5%, 0);
+  }
+}
+
+@keyframes crestFloat {
+
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-4px) rotate(0.7deg);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes popCheck {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-18deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.16) rotate(4deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes fieldShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes drawCheckPath {
+  0% {
+    stroke-dashoffset: 60;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawCirclePath {
+  0% {
+    stroke-dashoffset: 190;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbitSpark {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(45deg) scale(1);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(90deg) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes spinOnce {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-enter {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-delay-1 {
+  animation-delay: 80ms;
+}
+
+.anim-delay-2 {
+  animation-delay: 160ms;
+}
+
+.anim-delay-3 {
+  animation-delay: 240ms;
+}
+
+.anim-delay-4 {
+  animation-delay: 320ms;
+}
+
+.anim-bg-drift {
+  animation: bgSlowZoom 22s ease-in-out infinite;
+}
+
+.anim-crest {
+  animation: crestFloat 4.6s ease-in-out infinite;
+}
+
+.anim-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.anim-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.28),
+      transparent);
+  animation: shimmerSweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.anim-pop-check {
+  animation: popCheck 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-shake {
+  animation: fieldShake 0.42s ease-in-out both;
+}
+
+.anim-check-circle {
+  stroke-dasharray: 190;
+  stroke-dashoffset: 190;
+  animation: drawCirclePath 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-check-mark {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: drawCheckPath 0.45s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-orbit {
+  animation: orbitSpark 3.4s ease-in-out infinite;
+}
+
+.anim-spin-once {
+  animation: spinOnce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pause / Reduced motion mode */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .anim-enter,
+  .anim-bg-drift,
+  .anim-crest,
+  .anim-shimmer::after,
+  .anim-pop-check,
+  .anim-shake,
+  .anim-check-circle,
+  .anim-check-mark,
+  .anim-orbit,
+  .anim-spin-once {
+    animation: none !important;
+  }
+
+  .anim-check-circle,
+  .anim-check-mark {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .glass-input,
+  .glass-section-group,
+  .motion-surface {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+.motion-paused .anim-enter,
+.motion-paused .anim-bg-drift,
+.motion-paused .anim-crest,
+.motion-paused .anim-shimmer::after,
+.motion-paused .anim-pop-check,
+.motion-paused .anim-shake,
+.motion-paused .anim-orbit,
+.motion-paused .anim-spin-once {
+  animation: none !important;
+}
+
+.motion-paused .glass-input,
+.motion-paused .glass-section-group,
+.motion-paused .motion-surface {
+  transition: none !important;
+  transform: none !important;
+}
